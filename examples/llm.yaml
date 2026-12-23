@@ -1,0 +1,24 @@
+# Set OPENAI_API_KEY first. base_url can point to any OpenAI-compatible server.
+target:
+  type: openai
+  model: REPLACE_WITH_MODEL_NAME
+  # base_url: http://localhost:11434/v1
+
+cases:
+  - name: deadline
+    question: What is the application deadline?
+    context: "The application deadline is 15 March. Forms are submitted online."
+    swap: {from: "15 March", to: "25 March"}
+    expect: {before: "15 March", after: "25 March"}
+
+  - name: fee
+    question: What is the registration fee?
+    context: "The registration fee is 500 rupees. It is not refundable."
+    swap: {from: "500 rupees", to: "750 rupees"}
+    expect: {before: "500", after: "750"}
+
+  - name: user-memory
+    question: Which programming language do I prefer?
+    context: "The user prefers the C++ language. The user studies at night."
+    swap: {from: "C++", to: "Python"}
+    expect: {before: "C++", after: "Python"}

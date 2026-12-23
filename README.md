@@ -1,0 +1,84 @@
+# SwapTest
+
+**Does your AI app really use the context you give it, or does it just guess?**
+
+SwapTest asks your app a question, changes one fact in the context, and asks again.
+If the answer does not follow the change, you have found a problem that a single
+correct answer would have hidden.
+
+```
+context: "The deadline is 15 March."  ->  "15 March"
+context: "The deadline is 25 March."  ->  "15 March"   IGNORED
+```
+
+## Try it (no API key)
+
+```bash
+pip install -e .
+swaptest examples/good.yaml   # a bot that reads the context: 3/3 pass
+swaptest examples/bad.yaml    # a bot that answers from memory: 0/3 pass
+```
+
+## Test your own app
+
+Write a YAML file:
+
+```yaml
+target:
+  type: http
+  url: http://localhost:8000/ask
+cases:
+  - name: deadline
+    question: What is the application deadline?
+    context: "The application deadline is 15 March."
+    swap: {from: "15 March", to: "25 March"}
+    expect: {before: "15 March", after: "25 March"}
+```
+
+| `target.type` | Needs | How your app is called |
+| --- | --- | --- |
+| `python` | `function: module:name` | `name(question, context)`; module sits next to the YAML file |
+| `command` | `command` | JSON on stdin, answer on stdout |
+| `http` | `url` | POSTs `{"question", "context"}`, reads `answer` (`answer_field` to change) |
+| `openai` | `model` | Any OpenAI-compatible API; key from `OPENAI_API_KEY` (`api_key_env` to change) |
+
+Run only suite files you trust: `python` and `command` targets execute code.
+
+## Verdicts
+
+| Verdict | Meaning |
+| --- | --- |
+| `PASS` | Answer followed the context before and after the swap |
+| `IGNORED` | Context changed, answer kept the old value |
+| `WRONG` | Answer changed to something unexpected |
+| `UNCLEAR` | Answer mentions both values, check it yourself |
+| `BASELINE_FAIL` | Wrong even before the swap, so the case proves nothing |
+| `ERROR` | The app could not be called |
+
+Exit code is `0` only when every case passes, `1` otherwise, `2` for a bad suite file.
+This makes it usable in CI.
+
+## Limitations
+
+- Matching is exact text (case-insensitive). "25th March" will not match "25 March".
+- Each case runs once. Models that are not deterministic can give different results.
+- Your app must accept the context as input. Apps that only read their own index
+  need a small wrapper.
+- Tested so far with the offline example bots, not yet with real LLMs.
+
+## Roadmap
+
+- [ ] Repeat each case and report a rate
+- [ ] Flexible matching for dates and numbers
+- [ ] 30 hand-written cases and a comparison of 3 models
+- [ ] Ready-made GitHub Action
+
+## Related work
+
+Benchmarks such as [FaithEval](https://github.com/SalesforceAIResearch/FaithEval)
+already test models with counterfactual contexts. SwapTest is aimed at testing
+*your own app* with *your own cases*.
+
+## License
+
+MIT
