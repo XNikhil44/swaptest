@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Change one fact and test whether your AI app follows the supplied context. Try SwapTest with offline examples or your own endpoint.">
+  <title>SwapTest — Context playground</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .8 6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M10 10h4v4h-4z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7" stroke-width="2.4"/></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path stroke-width="4" d="M8 5v2m8 4v2m-7 4v2"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><img src="assets/mark.svg" alt="">SwapTest</a>
+      <nav>
+        <a href="#playground" class="current">Playground</a>
+        <button id="history">History<span id="count" hidden></span></button>
+        <button id="guide">How it works</button>
+      </nav>
+      <div class="external">
+        <a class="docs" target="_blank" rel="noopener" href="https://github.com/XNikhil44/swaptest#readme"><svg><use href="#book"/></svg>Docs</a>
+        <a class="github" target="_blank" rel="noopener" href="https://github.com/XNikhil44/swaptest">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.18c-3.28.72-3.96-1.39-3.96-1.39-.54-1.35-1.3-1.71-1.3-1.71-1.07-.73.08-.72.08-.72 1.18.09 1.8 1.21 1.8 1.21 1.05 1.8 2.76 1.28 3.43.98.1-.76.4-1.28.75-1.58-2.62-.3-5.36-1.31-5.36-5.82 0-1.28.46-2.34 1.21-3.17-.12-.3-.53-1.51.12-3.13 0 0 .99-.32 3.24 1.21a11.1 11.1 0 0 1 5.9 0c2.26-1.53 3.25-1.21 3.25-1.21.65 1.62.24 2.83.12 3.13a4.6 4.6 0 0 1 1.21 3.17c0 4.52-2.75 5.52-5.37 5.81.42.37.79 1.08.79 2.18v3.22c0 .32.21.67.81.56A11.7 11.7 0 0 0 12 .6Z"/></svg>GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><i></i> AI context testing</div>
+        <h1>Does your AI<br>use the <em>context?</em></h1>
+        <p>Swap one fact, ask the same question, and see if your AI’s answer changes with the evidence.</p>
+      </div>
+      <div class="rig" role="group" aria-label="Interactive mechanical keys. Press A or B to highlight a context.">
+        <div class="device">
+          <img id="keyboard" src="assets/key0.webp" width="1050" height="714" alt="Mechanical keypad with an ivory A key and an orange B key">
+          <button class="hit a" data-key="-1" aria-label="Highlight original context" title="A · Original"></button>
+          <button class="hit b" data-key="1" aria-label="Highlight swapped context" title="B · Swapped"></button>
+        </div>
+        <button id="motion" class="icon" aria-label="Pause animation"><svg><use href="#pause"/></svg></button>
+      </div>
+    </section>
+    <form id="playground">
+      <div class="toolbar">
+        <h2><svg><use href="#terminal"/></svg>Playground</h2>
+        <div class="controls">
+          <div class="select target">
+            <svg><use href="#chip"/></svg>
+            <select id="target" aria-label="Test target">
+              <option value="reader">Demo · Context reader</option>
+              <option value="memory">Demo · Memory bot</option>
+              <option value="http">HTTP endpoint</option>
+            </select>
+            <svg><use href="#chevron"/></svg>
+          </div>
+          <button type="button" id="restore" class="icon" title="Reset current case" aria-label="Reset current case"><svg><use href="#reset"/></svg></button>
+          <button id="run" class="primary"><svg><use href="#play"/></svg><span>Run test</span></button>
+        </div>
+      </div>
+      <fieldset id="fields">
+        <div id="connection" hidden>
+          <label>Endpoint URL<input id="url" type="url" placeholder="http://localhost:8000/ask" disabled></label>
+          <label>Answer field<input id="field" value="answer" required disabled></label>
+          <small>Run test sends the question and both contexts directly to this URL in two JSON requests. Use a trusted endpoint that allows cross-origin requests.</small>
+        </div>
+        <div class="panes">
+          <div class="editor">
+            <div class="subhead">
+              <h3><svg><use href="#lines"/></svg>Test case</h3>
+              <div class="select preset"><select id="example" aria-label="Example case">
+                <option value="deadline">Application deadline</option>
+                <option value="fee">Registration fee</option>
+                <option value="language">Language preference</option>
+                <option value="custom">Custom case</option>
+              </select><svg><use href="#chevron"/></svg></div>
+            </div>
+            <label>Question<input id="question" maxlength="2000" required placeholder="What do you want to ask?"></label>
+            <label>Context<textarea id="context" maxlength="16000" rows="3" required placeholder="Enter the original context"></textarea></label>
+            <div class="pair">
+              <label>Swap from<input id="from" maxlength="256" required placeholder="Original value"></label>
+              <button id="reverse" class="icon" type="button" title="Reverse swap and update original context" aria-label="Reverse swap"><svg><use href="#swap"/></svg></button>
+              <label>Swap to<input id="to" maxlength="256" required placeholder="New value"></label>
+            </div>
+            <details id="expected">
+              <summary>Customize expected answers</summary>
+              <div class="pair">
+                <label>Before<input id="before" maxlength="256"></label><span></span>
+                <label>After<input id="after" maxlength="256"></label>
+              </div>
+            </details>
+          </div>
+          <div class="output" id="output" aria-live="polite">
+            <div class="subhead">
+              <h3><svg><use href="#eye"/></svg><span id="viewTitle">Live preview</span></h3>
+              <span class="status" id="status">Ready</span>
+            </div>
+            <article id="original">
+              <h4><kbd>A</kbd>Original<span class="kind"></span></h4>
+              <p id="originalText"></p>
+            </article>
+            <div class="connector"><svg><use href="#swap"/></svg></div>
+            <article id="swapped">
+              <h4><kbd>B</kbd>Swapped<span class="kind"></span></h4>
+              <p id="swappedText"></p>
+            </article>
+            <div id="explanation"></div>
+            <button id="switchView" type="button" hidden>View contexts</button>
+          </div>
+        </div>
+      </fieldset>
+      <div class="bottom">
+        <span id="notice">Demo runs locally in your browser</span>
+        <button id="yaml" type="button"><svg><use href="#code"/></svg>Export YAML</button>
+      </div>
+    </form>
+    <footer><span>SwapTest</span> <a href="https://github.com/XNikhil44/swaptest/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="subhead"><h2 id="dialogTitle"></h2><button type="button" id="dismiss" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="body"></div>
+  </dialog>
+  <template id="help">
+    <ol>
+      <li><b>Ask a question.</b> Pick an example or enter your own context. The original value must match the text exactly.</li>
+      <li><b>Change one fact.</b> Every occurrence is replaced. Press either 3D key to highlight its version in the comparison.</li>
+      <li><b>Run both versions.</b> The context reader returns the sentence with the most words in common with the question. The memory bot gives fixed answers for the examples. Both are local simulations.</li>
+      <li><b>Check the verdict.</b> A pass means the original answer contains the old value and the second contains the new value without the old one. Matching ignores case and respects word boundaries.</li>
+    </ol>
+    <p>Choose HTTP endpoint to test your own app. It should accept a JSON object with <code>question</code> and <code>context</code> and return an <code>answer</code> field. Use YAML export to run the same case with the Python CLI.</p>
+  </template>
+  <template id="export">
+    <p id="instructions"></p>
+    <pre></pre>
+    <div class="actions">
+      <button class="secondary" id="copyYaml"><svg><use href="#copy"/></svg>Copy</button>
+      <a class="primary" download="case.yaml">Download YAML</a>
+    </div>
+  </template>
+</body>
+</html>
