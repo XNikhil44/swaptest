@@ -1,5 +1,7 @@
 # SwapTest
 
+[![PyPI](https://img.shields.io/pypi/v/swaptest)](https://pypi.org/project/swaptest/) [![CI](https://github.com/XNikhil44/swaptest/actions/workflows/ci.yml/badge.svg)](https://github.com/XNikhil44/swaptest/actions/workflows/ci.yml)
+
 **Does your AI app really use the context you give it, or does it just guess?**
 
 SwapTest asks your app a question, changes one fact in the context, and asks again.
@@ -14,7 +16,7 @@ context: "The deadline is 25 March."  ->  "15 March"   IGNORED
 ## Install
 
 ```bash
-pip install git+https://github.com/XNikhil44/swaptest
+pip install swaptest
 ```
 
 ## Try it (no API key)
