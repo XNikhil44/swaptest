@@ -37,7 +37,7 @@ swaptest examples/bad.yaml    # a bot that answers from memory: 0/3 pass
 
 ## Browser playground
 
-Open `frontend/index.html` to try single cases without installing anything.
+**Live:** https://xnikhil44.github.io/swaptest/ (try single cases without installing anything).
 See the [playground notes](https://github.com/XNikhil44/swaptest/blob/main/frontend/README.md).
 
 ## Repeat runs
