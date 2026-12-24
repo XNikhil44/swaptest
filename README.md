@@ -19,6 +19,21 @@ swaptest examples/good.yaml   # a bot that reads the context: 3/3 pass
 swaptest examples/bad.yaml    # a bot that answers from memory: 0/3 pass
 ```
 
+## Repeat runs
+
+Models can answer differently each time. Run every case several times:
+
+```bash
+swaptest examples/good.yaml --repeat 5
+```
+
+```
+PASS           deadline  (passed 5/5)
+```
+
+A case passes only if all runs pass. Mixed outcomes are reported as `FLAKY`.
+Each run calls your app twice, so watch your API rate limits.
+
 ## Test your own app
 
 Write a YAML file:
@@ -54,6 +69,7 @@ Run only suite files you trust: `python` and `command` targets execute code.
 | `UNCLEAR` | Answer mentions both values, check it yourself |
 | `BASELINE_FAIL` | Wrong even before the swap, so the case proves nothing |
 | `ERROR` | The app could not be called |
+| `FLAKY` | With `--repeat`, the runs did not agree |
 
 Exit code is `0` only when every case passes, `1` otherwise, `2` for a bad suite file.
 This makes it usable in CI.
@@ -61,14 +77,14 @@ This makes it usable in CI.
 ## Limitations
 
 - Matching is exact text (case-insensitive). "25th March" will not match "25 March".
-- Each case runs once. Models that are not deterministic can give different results.
+- Each case runs once unless you pass `--repeat`.
 - Your app must accept the context as input. Apps that only read their own index
   need a small wrapper.
-- Tested so far with the offline example bots, not yet with real LLMs.
+- Tried on real models only with a handful of small cases.
 
 ## Roadmap
 
-- [ ] Repeat each case and report a rate
+- [x] Repeat each case and report a rate
 - [ ] Flexible matching for dates and numbers
 - [ ] 30 hand-written cases and a comparison of 3 models
 - [ ] Ready-made GitHub Action

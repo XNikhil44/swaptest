@@ -6,8 +6,8 @@ import pytest
 
 from swaptest.adapters import build_target
 from swaptest.cli import main
-from swaptest.core import (BASELINE_FAIL, ERROR, IGNORED, PASS, UNCLEAR, WRONG,
-                           SuiteError, judge, load_suite, mentions, run_case)
+from swaptest.core import (BASELINE_FAIL, ERROR, FLAKY, IGNORED, PASS, UNCLEAR, WRONG,
+                           SuiteError, judge, load_suite, mentions, run_case, run_suite)
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 CASE = {"name": "d", "question": "q", "context": "Due 15 March.",
@@ -67,3 +67,17 @@ def test_mentions_ignores_lookalike_spaces_and_hyphens():
     assert mentions("Created by Ada\u00a0Lovelace.", "Ada Lovelace")
     assert mentions("The Falcon\u20112 model.", "Falcon-2")
     assert not mentions("Due 15\u202fMarch.", "5 March")
+
+
+def test_repeat_reports_flaky_runs():
+    answers = iter(["15 March", "25 March", "15 March", "15 March"])
+    result = run_suite({"cases": [CASE]}, lambda q, c: next(answers), repeat=2)[0]
+    assert result.verdict == FLAKY
+    assert result.runs == {PASS: 1, IGNORED: 1}
+
+
+def test_repeat_all_pass_and_cli(capsys):
+    assert main([str(EXAMPLES / "good.yaml"), "--repeat", "3"]) == 0
+    assert "(passed 3/3)" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main([str(EXAMPLES / "good.yaml"), "--repeat", "0"])

@@ -11,6 +11,13 @@ from .adapters import build_target
 from .core import PASS, SuiteError, load_suite, run_suite, succeeded, summarize
 
 
+def _positive(text):
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="swaptest",
@@ -18,6 +25,8 @@ def main(argv=None):
     )
     parser.add_argument("suite", help="path to a YAML suite file (run only files you trust)")
     parser.add_argument("--json", metavar="FILE", help="also write a JSON report")
+    parser.add_argument("--repeat", type=_positive, default=1, metavar="N",
+                        help="run each case N times and report how often it passed")
     args = parser.parse_args(argv)
 
     try:
@@ -27,9 +36,14 @@ def main(argv=None):
         print(f"error: {error}", file=sys.stderr)
         return 2
 
-    results = run_suite(suite, ask)
+    results = run_suite(suite, ask, args.repeat)
     for result in results:
-        print(f"{result.verdict:14} {result.name}")
+        rate = ""
+        if result.runs:
+            rate = f"  (passed {result.runs.get(PASS, 0)}/{args.repeat}"
+            failed = ", ".join(f"{v}: {n}" for v, n in result.runs.items() if v != PASS)
+            rate += f"; {failed})" if failed else ")"
+        print(f"{result.verdict:14} {result.name}{rate}")
         if result.verdict != PASS:
             if result.detail:
                 print(f"    {result.detail}")

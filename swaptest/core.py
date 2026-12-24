@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 import yaml
 
@@ -12,6 +12,7 @@ WRONG = "WRONG"                  # answer changed, but not to the expected value
 UNCLEAR = "UNCLEAR"              # swapped answer mentions both old and new values
 BASELINE_FAIL = "BASELINE_FAIL"  # wrong before the swap, so the case proves nothing
 ERROR = "ERROR"                  # the app could not be called
+FLAKY = "FLAKY"                  # repeated runs did not agree
 
 
 class SuiteError(ValueError):
@@ -25,6 +26,7 @@ class Result:
     before_answer: str = ""
     after_answer: str = ""
     detail: str = ""
+    runs: dict = field(default_factory=dict)  # verdict -> count, when repeated
 
     def to_dict(self):
         return asdict(self)
@@ -99,12 +101,27 @@ def run_case(case, ask):
     return Result(case["name"], verdict, before, after)
 
 
-def run_suite(suite, ask):
-    return [run_case(case, ask) for case in suite["cases"]]
+def run_repeated(case, ask, repeat):
+    """Run one case several times. It passes only if every run passes."""
+    if repeat == 1:
+        return run_case(case, ask)
+    attempts = [run_case(case, ask) for _ in range(repeat)]
+    runs = {}
+    for attempt in attempts:
+        runs[attempt.verdict] = runs.get(attempt.verdict, 0) + 1
+    # Show the answers of the first run that failed, if any did.
+    shown = next((a for a in attempts if a.verdict != PASS), attempts[0])
+    verdict = shown.verdict if len(runs) == 1 else FLAKY
+    return Result(shown.name, verdict, shown.before_answer, shown.after_answer,
+                  shown.detail, runs)
+
+
+def run_suite(suite, ask, repeat=1):
+    return [run_repeated(case, ask, repeat) for case in suite["cases"]]
 
 
 def summarize(results):
-    counts = {v: 0 for v in (PASS, IGNORED, WRONG, UNCLEAR, BASELINE_FAIL, ERROR)}
+    counts = {v: 0 for v in (PASS, IGNORED, WRONG, UNCLEAR, BASELINE_FAIL, ERROR, FLAKY)}
     for result in results:
         counts[result.verdict] += 1
     return counts
