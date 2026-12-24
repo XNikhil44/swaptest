@@ -44,10 +44,14 @@ const SwapTest = (() => {
     return best;
   }
 
+  // Some models write look-alike spaces and hyphens, so make them equal before matching.
+  const normalize = text => String(text).normalize('NFKC')
+    .replace(/[\u2010-\u2013\u2212]/g, '-').replace(/\s+/g, ' ').trim();
+
   function mentions(text, value) {
-    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = normalize(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const word = '[\\p{L}\\p{N}_]';
-    return new RegExp('(?<!' + word + ')' + escaped + '(?!' + word + ')', 'iu').test(text);
+    return new RegExp('(?<!' + word + ')' + escaped + '(?!' + word + ')', 'iu').test(normalize(text));
   }
 
   function judge(first, second, oldValue, newValue) {

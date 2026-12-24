@@ -64,7 +64,10 @@ def openai_target(config, base_dir):
     system = config.get("system", "Answer using only the given context.")
 
     def ask(question, context):
-        key = os.environ.get(key_name)
+        key = os.environ.get(key_name, "").strip()
+        # An invalid header value is echoed in the error message, key included.
+        if not all("!" <= char <= "~" for char in key):
+            raise ValueError(f"{key_name} contains spaces or unusual characters")
         headers = {"Authorization": f"Bearer {key}"} if key else {}
         body = _post_json(
             url,

@@ -59,3 +59,9 @@ test('HTTP sends only question and context, checks response, and supports abort'
   global.fetch = async () => new Response('', {status:500});
   await assert.rejects(ask(config, config.context), /500/);
 });
+
+test('look-alike spaces and hyphens still match', () => {
+  assert.ok(mentions('Due 24\u202fMay.', '24 May'));
+  assert.ok(mentions('Ada\u00a0Lovelace', 'Ada Lovelace'));
+  assert.ok(mentions('Falcon\u20112', 'Falcon-2'));
+});

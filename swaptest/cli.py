@@ -1,4 +1,4 @@
-"""Command line: swaptest suite.yaml [--json report.json]"""
+"""Command line: swaptest suite.yaml [--repeat N] [--json report.json]"""
 
 import argparse
 import json
@@ -7,8 +7,35 @@ import sys
 
 import yaml
 
+from . import __version__
 from .adapters import build_target
 from .core import PASS, SuiteError, load_suite, run_suite, succeeded, summarize
+
+
+STARTER = """# Run with: swaptest {name}
+# Replace the target with your own app. See https://github.com/XNikhil44/swaptest
+target:
+  type: python
+  function: swaptest.demo:reads_context
+
+cases:
+  - name: deadline
+    question: What is the application deadline?
+    context: "The application deadline is 15 March. Forms are submitted online."
+    swap: {{from: "15 March", to: "25 March"}}
+    expect: {{before: "15 March", after: "25 March"}}
+"""
+
+
+def _write_starter(path):
+    try:
+        with open(path, "x", encoding="utf-8") as handle:  # never overwrite
+            handle.write(STARTER.format(name=path))
+    except OSError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    print(f"Created {path}. Now run: swaptest {path}")
+    return 0
 
 
 def _positive(text):
@@ -23,11 +50,17 @@ def main(argv=None):
         prog="swaptest",
         description="Check whether an AI app really uses the context you give it.",
     )
-    parser.add_argument("suite", help="path to a YAML suite file (run only files you trust)")
+    parser.add_argument("suite", nargs="?", help="path to a YAML suite file (run only files you trust)")
+    parser.add_argument("--init", metavar="FILE", help="create a starter suite file and exit")
+    parser.add_argument("--version", action="version", version=f"swaptest {__version__}")
     parser.add_argument("--json", metavar="FILE", help="also write a JSON report")
     parser.add_argument("--repeat", type=_positive, default=1, metavar="N",
                         help="run each case N times and report how often it passed")
     args = parser.parse_args(argv)
+    if args.init:
+        return _write_starter(args.init)
+    if not args.suite:
+        parser.error("give a suite file, or create one with --init FILE")
 
     try:
         suite = load_suite(args.suite)

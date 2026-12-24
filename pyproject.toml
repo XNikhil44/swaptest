@@ -1,21 +1,39 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "swaptest"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Check whether an AI app really uses the context you give it."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nikhil Kumar" }]
+keywords = ["llm", "rag", "testing", "evaluation", "context", "faithfulness"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
 dependencies = ["PyYAML>=6"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/XNikhil44/swaptest"
+Issues = "https://github.com/XNikhil44/swaptest/issues"
+Changelog = "https://github.com/XNikhil44/swaptest/blob/main/CHANGELOG.md"
 
 [project.scripts]
 swaptest = "swaptest.cli:main"
 
 [tool.setuptools]
 packages = ["swaptest"]
+
+[tool.setuptools.dynamic]
+version = { attr = "swaptest.__version__" }

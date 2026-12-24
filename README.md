@@ -11,13 +11,32 @@ context: "The deadline is 15 March."  ->  "15 March"
 context: "The deadline is 25 March."  ->  "15 March"   IGNORED
 ```
 
+## Install
+
+```bash
+pip install git+https://github.com/XNikhil44/swaptest
+```
+
 ## Try it (no API key)
 
 ```bash
-pip install -e .
+swaptest --init starter.yaml
+swaptest starter.yaml
+```
+
+If the `swaptest` command is not found, use `python -m swaptest` instead.
+
+From a clone of this repository you can also run the examples:
+
+```bash
 swaptest examples/good.yaml   # a bot that reads the context: 3/3 pass
 swaptest examples/bad.yaml    # a bot that answers from memory: 0/3 pass
 ```
+
+## Browser playground
+
+Open `frontend/index.html` to try single cases without installing anything.
+See the [playground notes](https://github.com/XNikhil44/swaptest/blob/main/frontend/README.md).
 
 ## Repeat runs
 
@@ -85,6 +104,7 @@ This makes it usable in CI.
 ## Roadmap
 
 - [x] Repeat each case and report a rate
+- [x] Package and browser playground
 - [ ] Flexible matching for dates and numbers
 - [ ] 30 hand-written cases and a comparison of 3 models
 - [ ] Ready-made GitHub Action
