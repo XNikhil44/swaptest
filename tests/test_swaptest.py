@@ -60,3 +60,10 @@ def test_examples(tmp_path):
     report = tmp_path / "r.json"
     assert main([str(EXAMPLES / "bad.yaml"), "--json", str(report)]) == 1
     assert json.loads(report.read_text())["summary"]["IGNORED"] == 3
+
+
+def test_mentions_ignores_lookalike_spaces_and_hyphens():
+    assert mentions("The deadline is 24\u202fMay.", "24 May")
+    assert mentions("Created by Ada\u00a0Lovelace.", "Ada Lovelace")
+    assert mentions("The Falcon\u20112 model.", "Falcon-2")
+    assert not mentions("Due 15\u202fMarch.", "5 March")

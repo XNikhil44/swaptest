@@ -1,6 +1,7 @@
 """Load a suite, run every case twice (original and swapped), judge the answers."""
 
 import re
+import unicodedata
 from dataclasses import asdict, dataclass
 
 import yaml
@@ -29,10 +30,21 @@ class Result:
         return asdict(self)
 
 
+def _normalize(text):
+    """Make look-alike characters equal before matching.
+
+    Some models write non-breaking spaces or hyphens ("24\u202fMay"), which look
+    the same as the plain ones but do not compare equal.
+    """
+    text = unicodedata.normalize("NFKC", str(text))
+    text = re.sub(r"[\u2010-\u2013\u2212]", "-", text)
+    return " ".join(text.split())
+
+
 def mentions(answer, value):
     """Case-insensitive match that does not find '5 March' inside '15 March'."""
-    pattern = r"(?<!\w)" + re.escape(str(value)) + r"(?!\w)"
-    return re.search(pattern, answer, re.IGNORECASE) is not None
+    pattern = r"(?<!\w)" + re.escape(_normalize(value)) + r"(?!\w)"
+    return re.search(pattern, _normalize(answer), re.IGNORECASE) is not None
 
 
 def judge(before_answer, after_answer, old, new):
